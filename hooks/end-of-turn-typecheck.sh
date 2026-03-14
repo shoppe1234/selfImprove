@@ -48,7 +48,7 @@ fi
 # Find the native tsgo binary (not the Node.js shim)
 find_tsgo_native() {
   local PROJ="$1"
-  local PLATFORM="linux"
+  local PLATFORM=$(uname -s | tr "[:upper:]" "[:lower:]")
   local ARCH
   ARCH=$(uname -m)
   case "$ARCH" in
