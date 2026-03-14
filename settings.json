@@ -7,7 +7,7 @@
   },
   "permissions": {
     "deny": [],
-    "defaultMode": "bypassPermissions"
+    "defaultMode": "askPermission"
   },
   "hooks": {
     "PostToolUse": [

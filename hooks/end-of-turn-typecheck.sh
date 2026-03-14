@@ -25,7 +25,7 @@ if [ ! -f "$PROJECT_DIR/tsconfig.json" ]; then
 fi
 
 # Ensure log directory and log file exist (log file needed for -newer comparison)
-LOG_DIR="$(eval echo ~)/.claude/hooks/logs"
+LOG_DIR="${HOME}/.claude/hooks/logs"
 mkdir -p "$LOG_DIR"
 [ -f "$LOG_DIR/typecheck.log" ] || touch "$LOG_DIR/typecheck.log"
 

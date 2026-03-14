@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Read JSON input and extract command using bash builtins (avoids jq startup cost)
+# Read JSON input and extract command
 INPUT=$(cat)
-# Fast extraction: tool_input.command is always a string value in the hook JSON
-# Use parameter expansion to extract between "command":" and the next unescaped quote
-if [[ "$INPUT" =~ \"command\":\"(([^\"\\]|\\.)*)\" ]]; then
-  COMMAND="${BASH_REMATCH[1]}"
-  # Unescape basic JSON escapes
-  COMMAND="${COMMAND//\\\"/\"}"
-  COMMAND="${COMMAND//\\\\/\\}"
+
+# Use jq if available (safe, handles all JSON edge cases); fall back to regex
+if command -v jq &>/dev/null; then
+  COMMAND=$(echo "$INPUT" | jq -r '.tool_input.command // empty' 2>/dev/null) || COMMAND=""
 else
-  exit 0
+  # Fallback: bash regex extraction (fast but fragile with malformed JSON)
+  if [[ "$INPUT" =~ \"command\":\"(([^\"\\]|\\.)*)\" ]]; then
+    COMMAND="${BASH_REMATCH[1]}"
+    COMMAND="${COMMAND//\\\"/\"}"
+    COMMAND="${COMMAND//\\\\/\\}"
+  else
+    exit 0
+  fi
 fi
 
 if [ -z "$COMMAND" ]; then
@@ -73,7 +77,7 @@ fi
 # Current directory in dangerous locations
 if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]\.[[:space:]]*$ ]]; then
   CWD="${PWD:-$(pwd)}"
-  HOME_DIR="$(eval echo ~)"
+  HOME_DIR="${HOME}"
   if [ "$CWD" = "/" ] || [ "$CWD" = "$HOME_DIR" ]; then
     deny "BLOCKED: rm -rf . in $CWD — dangerous directory deletion"
   fi
