@@ -44,12 +44,12 @@ EOJSON
 is_rm_rf() {
   local cmd="$1"
   # Combined flags: -rf, -fr, -rfi, etc.
-  if [[ "$cmd" =~ rm[[:space:]]+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*) ]]; then
+  if [[ "$cmd" =~ rm[[:space:]]+.*(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*)([[:space:]]|$) ]]; then
     return 0
   fi
   # Separated flags: -r -f, -r ... -f, --recursive -f, -r --force, etc.
   if [[ "$cmd" =~ rm[[:space:]] ]] && \
-     [[ "$cmd" =~ (-r[[:space:]]|--recursive) ]] && \
+     [[ "$cmd" =~ (-r[[:space:]]|-r$|--recursive) ]] && \
      [[ "$cmd" =~ (-f[[:space:]]|-f$|--force) ]]; then
     return 0
   fi
@@ -88,8 +88,8 @@ if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]/(etc|usr|var|bin|sbin|lib
   deny "BLOCKED: rm -rf on system directory — catastrophic deletion"
 fi
 
-if [[ "$COMMAND" =~ chmod[[:space:]]+(-R|--recursive)[[:space:]]+777[[:space:]]+/(|[[:space:]]|usr|etc|var|bin|sbin|lib|opt|root) ]]; then
-  deny "BLOCKED: chmod -R 777 on system path — security risk"
+if [[ "$COMMAND" =~ chmod[[:space:]]+.*(777|0777|a\+rwx|a=rwx).*([[:space:]]|^)/(|[[:space:]]|usr|etc|var|bin|sbin|lib|lib64|opt|root|home|boot|sys|proc|dev|srv|mnt)([[:space:]]|/|$) ]]; then
+  deny "BLOCKED: chmod 777 or equivalent on system path — security risk"
 fi
 
 if [[ "$COMMAND" =~ [[:space:]]dd[[:space:]]+if=|^dd[[:space:]]+if= ]]; then
