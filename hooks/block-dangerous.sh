@@ -100,6 +100,11 @@ if [[ "$COMMAND" =~ :\(\)\{.*:\|: ]]; then
   deny "BLOCKED: fork bomb detected"
 fi
 
+# Remote script execution
+if [[ "$COMMAND" =~ (curl|wget)[^|]*\|[[:space:]]*(bash|sh|zsh|ksh|csh|tcsh) ]]; then
+  deny "BLOCKED: piping curl/wget to a shell — execution of remote scripts is a security risk"
+fi
+
 # === SOFT BLOCKS: Destructive git ===
 
 if [[ "$COMMAND" =~ git[[:space:]]+push[[:space:]].*(-f[[:space:]]|-f$|--force[[:space:]]|--force$|--force-with-lease) ]]; then
