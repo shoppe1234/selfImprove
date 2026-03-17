@@ -57,25 +57,25 @@ is_rm_rf() {
 }
 
 # Root filesystem and wildcard
-if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]/[[:space:]]*$ ]]; then
+if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]/([[:space:]]|;|\$|&|\||$) ]]; then
   deny "BLOCKED: rm -rf / — catastrophic system deletion"
 fi
 
-if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]/\* ]]; then
+if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]/\*([[:space:]]|;|\$|&|\||$) ]]; then
   deny "BLOCKED: rm -rf /* — catastrophic system deletion"
 fi
 
 # Home directory variants
-if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]~[[:space:]]*$ ]]; then
+if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]~([[:space:]]|;|\$|&|\||$) ]]; then
   deny "BLOCKED: rm -rf ~ — home directory deletion"
 fi
 
-if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]\$HOME ]]; then
+if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]\$HOME([[:space:]]|;|\$|&|\||$) ]]; then
   deny "BLOCKED: rm -rf \$HOME — home directory deletion"
 fi
 
 # Current directory in dangerous locations
-if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]\.[[:space:]]*$ ]]; then
+if is_rm_rf "$COMMAND" && [[ "$COMMAND" =~ [[:space:]]\.([[:space:]]|;|\$|&|\||$) ]]; then
   CWD="${PWD:-$(pwd)}"
   HOME_DIR="${HOME}"
   if [ "$CWD" = "/" ] || [ "$CWD" = "$HOME_DIR" ]; then
@@ -116,11 +116,11 @@ if [[ "$COMMAND" =~ git[[:space:]]+reset[[:space:]]+--hard ]]; then
   deny "SOFT BLOCK: git reset --hard — may discard uncommitted work. Re-approve if intentional."
 fi
 
-if [[ "$COMMAND" =~ git[[:space:]]+checkout[[:space:]]+\.[[:space:]]*$ ]]; then
+if [[ "$COMMAND" =~ git[[:space:]]+checkout[[:space:]]+\.([[:space:]]|;|\$|&|\||$) ]]; then
   deny "SOFT BLOCK: git checkout . — discards all unstaged changes. Re-approve if intentional."
 fi
 
-if [[ "$COMMAND" =~ git[[:space:]]+restore[[:space:]]+\.[[:space:]]*$ ]]; then
+if [[ "$COMMAND" =~ git[[:space:]]+restore[[:space:]]+\.([[:space:]]|;|\$|&|\||$) ]]; then
   deny "SOFT BLOCK: git restore . — discards all unstaged changes. Re-approve if intentional."
 fi
 
